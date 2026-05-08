@@ -15,4 +15,7 @@
    USA
 */
 
-bool syntax_checker(MYSQL_FILE *file);
+class THD;
+
+int syntax_checker(MYSQL_FILE *file);
+void syntax_check_command(THD *thd);
