@@ -7748,6 +7748,19 @@ bool Type_handler_temporal_result::
 bool Type_handler_null::
       Item_send(Item *item, Protocol *protocol, st_value *buf) const
 {
+  /*
+    An expression has the NULL data type if it contains RAISE_ERROR() and
+    nothing of another data type, e.g. CASE WHEN .. THEN RAISE_ERROR(..) END.
+    It is not a constant, and it is evaluated to raise the error.
+    A constant is NULL: the NULL literal, and a ? placeholder with DEFAULT
+    or IGNORE, which cannot be evaluated.
+  */
+  if (!item->const_item())
+  {
+    item->update_null_value();
+    if (unlikely(protocol->thd->is_error()))
+      return true;
+  }
   return protocol->store_null();
 }
 
