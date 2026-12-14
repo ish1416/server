@@ -658,4 +658,19 @@ Warnings:
 Warning	4269	Failed to parse saved optimizer context: rec_per_key value is out of range at offset 232.
 set optimizer_replay_context='';
 drop table t1;
+#
+# MDEV-42303: assertion in const table, after a row is added, but an older context was replayed
+#
+SET optimizer_record_context=ON;
+CREATE TABLE t1 (a INT) ENGINE=MyISAM;
+SELECT * FROM t1;
+a
+SET @opt_context= (SELECT REGEXP_SUBSTR( context, '(?<=set @opt_context=\')([\n\r].*)*(?=\'\;#opt_context_ends)') FROM information_schema.optimizer_context);
+SET optimizer_replay_context='opt_context';
+INSERT INTO t1 VALUES (1);
+SET optimizer_replay_context='opt_context';
+SELECT * FROM t1;
+a
+1
+DROP TABLE t1;
 # End of 13.1 tests

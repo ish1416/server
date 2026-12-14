@@ -2275,7 +2275,12 @@ bool Optimizer_context_replay::infuse_table_rows(TABLE *tbl)
           find_table_context(tbl_name.c_ptr_safe()))
   {
     // Only infuse this one. table->used_stat_records are set by te SQL layer.
-    tbl->file->stats.records= tbl_ctx->file_stat_records;
+    /*
+      Don't let a replayed 0 make a non-empty table look empty: the optimizer
+      would treat it as a const table, but the engine will find a row.
+    */
+    if (tbl_ctx->file_stat_records > 0 || tbl->file->stats.records == 0)
+      tbl->file->stats.records= tbl_ctx->file_stat_records;
     tbl->file->stats.data_file_length= tbl_ctx->data_file_length;
     tbl->file->stats.index_file_length= tbl_ctx->index_file_length;
     tbl->file->stats.mean_rec_length= tbl_ctx->mean_rec_length;
