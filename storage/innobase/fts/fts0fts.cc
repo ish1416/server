@@ -3117,8 +3117,10 @@ fts_fetch_doc_from_rec(
 					static_cast<mem_heap_t*>(
 						doc->self_heap->arg));
 		} else {
-			doc->text.f_str = (byte*) rec_get_nth_field(
-				clust_rec, offsets, clust_pos,
+			/* The column may have been added instantly and
+			be missing from the record. */
+			doc->text.f_str = (byte*) rec_get_nth_cfield(
+				clust_rec, clust_index, offsets, clust_pos,
 				&doc->text.f_len);
 		}
 
