@@ -6058,4 +6058,26 @@ ALTER TABLE t FORCE;
 EXECUTE stmt USING DEFAULT;
 ERROR HY000: Default/ignore value is not supported for such parameter usage
 DROP TABLE t;
+#
+# MDEV-43757: Assertion `arg2_int >= 0' failed at item_func.cc in Item_func_additive_op::result_precision
+#
+PREPARE stmt FROM "SELECT ? - ABS(subq.a) FROM (SELECT ? AS a) AS subq";
+SET @a= 36, @b= 34;
+EXECUTE stmt USING @a, @b;
+? - ABS(subq.a)
+2
+DEALLOCATE PREPARE stmt;
+PREPARE stmt FROM "SELECT ? - (-subq.a) FROM (SELECT ? AS a) AS subq";
+EXECUTE stmt USING @a, @b;
+? - (-subq.a)
+70
+SET @b= -34;
+EXECUTE stmt USING @a, @b;
+? - (-subq.a)
+2
+SET @b= 1.5;
+EXECUTE stmt USING @a, @b;
+? - (-subq.a)
+37.5
+DEALLOCATE PREPARE stmt;
 # End of 10.11 test

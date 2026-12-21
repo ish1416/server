@@ -1880,6 +1880,7 @@ void Item_func_neg::fix_length_and_dec_int()
     }
   }
   unsigned_flag= false;
+  decimals= 0;
 }
 
 
@@ -1960,6 +1961,7 @@ void Item_func_abs::fix_length_and_dec_int()
 {
   max_length= args[0]->max_length;
   unsigned_flag= args[0]->unsigned_flag;
+  decimals= 0;
   set_handler(type_handler_long_or_longlong());
 }
 
@@ -1972,6 +1974,7 @@ void Item_func_abs::fix_length_and_dec_sint_ge0()
   max_length= args[0]->decimal_precision() + 1/*sign*/;
   DBUG_ASSERT(!args[0]->unsigned_flag);
   unsigned_flag= false;
+  decimals= 0;
   set_handler(type_handler_long_or_longlong());
 }
 
